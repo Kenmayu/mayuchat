@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>まゆちゃんチャット 🐶</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #fff8f0 0%, #fef3e2 100%);
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 24px 16px;
+  }
+  #app { width: 100%; max-width: 600px; display: flex; flex-direction: column; align-items: center; }
+  .header { width: 100%; text-align: center; margin-bottom: 16px; }
+  .avatar-wrap {
+    display: inline-flex; background: linear-gradient(135deg, #f6c97a, #e8943a);
+    border-radius: 50%; padding: 8px;
+    box-shadow: 0 4px 16px rgba(230,140,40,0.3); margin-bottom: 8px;
+  }
+  .header h1 { color: #7a4a1e; font-size: 26px; font-weight: 800; letter-spacing: 1px; margin-bottom: 4px; }
+  .header p { color: #b07840; font-size: 14px; }
+  .chat-window {
+    width: 100%; background: #fff; border-radius: 20px;
+    box-shadow: 0 4px 24px rgba(180,120,40,0.12);
+    display: flex; flex-direction: column; overflow: hidden;
+    height: 62vh; min-height: 360px;
+  }
+  .messages { flex: 1; overflow-y: auto; padding: 20px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .msg-row { display: flex; align-items: flex-end; gap: 8px; }
+  .msg-row.user { justify-content: flex-end; }
+  .bubble { max-width: 75%; padding: 10px 14px; font-size: 15px; line-height: 1.6; white-space: pre-wrap; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+  .bubble.bot { background: #fdf4e7; color: #5a3a10; border-radius: 18px 18px 18px 4px; }
+  .bubble.user { background: linear-gradient(135deg, #f6a94a, #e8732a); color: #fff; border-radius: 18px 18px 4px 18px; }
+  .icon-bot {
+    width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(135deg, #f6c97a, #e8943a);
+    display: flex; align-items: center; justify-content: center; padding: 3px;
+    box-shadow: 0 2px 8px rgba(230,140,40,0.25);
+  }
+  .icon-user {
+    width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(135deg, #a8d8a8, #5aaa5a);
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  .input-area { border-top: 1px solid #f0e0c8; padding: 12px 16px; display: flex; gap: 10px; background: #fffaf4; }
+  #msg-input {
+    flex: 1; border: 1.5px solid #e8c88a; border-radius: 24px;
+    padding: 10px 16px; font-size: 15px; outline: none;
+    background: #fff; color: #5a3a10;
+  }
+  #msg-input:focus { border-color: #f6a94a; }
+  #send-btn {
+    background: linear-gradient(135deg, #f6a94a, #e8732a);
+    border: none; border-radius: 50%; width: 44px; height: 44px;
+    cursor: pointer; font-size: 20px; display: flex;
+    align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  #send-btn:disabled { background: #e0cbb0; cursor: default; }
+  .quick-btns { width: 100%; margin-top: 14px; text-align: center; }
+  .quick-btns p { color: #b07840; font-size: 13px; margin-bottom: 8px; }
+  .quick-wrap { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .quick-btn {
+    background: #fff; border: 1.5px solid #f0c878; border-radius: 20px;
+    padding: 6px 14px; font-size: 13px; color: #b07840; cursor: pointer;
+  }
+  .quick-btn:hover { background: #fdf4e7; }
+  .typing { color: #b07840; font-size: 15px; padding: 10px 16px; background: #fdf4e7; border-radius: 18px 18px 18px 4px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div class="avatar-wrap">
+      <svg width="64" height="64" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="18" cy="28" rx="10" ry="15" fill="#8B5E3C" transform="rotate(-20 18 28)"/>
+        <ellipse cx="62" cy="28" rx="10" ry="15" fill="#8B5E3C" transform="rotate(20 62 28)"/>
+        <ellipse cx="18" cy="29" rx="6" ry="10" fill="#c47a4a" transform="rotate(-20 18 29)"/>
+        <ellipse cx="62" cy="29" rx="6" ry="10" fill="#c47a4a" transform="rotate(20 62 29)"/>
+        <ellipse cx="40" cy="44" rx="26" ry="24" fill="#c47a4a"/>
+        <ellipse cx="40" cy="50" rx="18" ry="14" fill="#d4895a"/>
+        <circle cx="30" cy="40" r="6" fill="#fff"/><circle cx="50" cy="40" r="6" fill="#fff"/>
+        <circle cx="31" cy="40" r="4" fill="#3a2010"/><circle cx="51" cy="40" r="4" fill="#3a2010"/>
+        <circle cx="32" cy="38.5" r="1.5" fill="#fff"/><circle cx="52" cy="38.5" r="1.5" fill="#fff"/>
+        <ellipse cx="40" cy="50" rx="5" ry="3.5" fill="#3a2010"/>
+        <path d="M36 54 Q40 58 44 54" stroke="#3a2010" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="23" cy="48" rx="5" ry="3" fill="#e8a080" opacity="0.5"/>
+        <ellipse cx="57" cy="48" rx="5" ry="3" fill="#e8a080" opacity="0.5"/>
+      </svg>
+    </div>
+    <h1>まゆちゃんチャット</h1>
+    <p>ロングコートチワワ・まゆ丸がお話しするよ🐾</p>
+  </div>
+
+  <div class="chat-window">
+    <div class="messages" id="messages"></div>
+    <div class="input-area">
+      <input id="msg-input" type="text" placeholder="まゆちゃんに話しかけてみよう！" onkeydown="handleKey(event)" />
+      <button id="send-btn" onclick="sendMessage()">🐾</button>
+    </div>
+  </div>
+
+  <div class="quick-btns">
+    <p>💡 こんなことを聞いてみよう</p>
+    <div class="quick-wrap">
+      <button class="quick-btn" onclick="setInput('好きなものは？')">好きなものは？</button>
+      <button class="quick-btn" onclick="setInput('特技を教えて！')">特技を教えて！</button>
+      <button class="quick-btn" onclick="setInput('お散歩の注意点')">お散歩の注意点</button>
+      <button class="quick-btn" onclick="setInput('おやつはいつ？')">おやつはいつ？</button>
+      <button class="quick-btn" onclick="setInput('嫌いなものは？')">嫌いなものは？</button>
+      <button class="quick-btn" onclick="setInput('宝物は何？')">宝物は何？</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let history = [];
+
+const DOG_SVG = `<svg width="32" height="32" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="18" cy="28" rx="10" ry="15" fill="#8B5E3C" transform="rotate(-20 18 28)"/>
+  <ellipse cx="62" cy="28" rx="10" ry="15" fill="#8B5E3C" transform="rotate(20 62 28)"/>
+  <ellipse cx="18" cy="29" rx="6" ry="10" fill="#c47a4a" transform="rotate(-20 18 29)"/>
+  <ellipse cx="62" cy="29" rx="6" ry="10" fill="#c47a4a" transform="rotate(20 62 29)"/>
+  <ellipse cx="40" cy="44" rx="26" ry="24" fill="#c47a4a"/>
+  <ellipse cx="40" cy="50" rx="18" ry="14" fill="#d4895a"/>
+  <circle cx="30" cy="40" r="6" fill="#fff"/><circle cx="50" cy="40" r="6" fill="#fff"/>
+  <circle cx="31" cy="40" r="4" fill="#3a2010"/><circle cx="51" cy="40" r="4" fill="#3a2010"/>
+  <circle cx="32" cy="38.5" r="1.5" fill="#fff"/><circle cx="52" cy="38.5" r="1.5" fill="#fff"/>
+  <ellipse cx="40" cy="50" rx="5" ry="3.5" fill="#3a2010"/>
+  <path d="M36 54 Q40 58 44 54" stroke="#3a2010" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="23" cy="48" rx="5" ry="3" fill="#e8a080" opacity="0.5"/>
+  <ellipse cx="57" cy="48" rx="5" ry="3" fill="#e8a080" opacity="0.5"/>
+</svg>`;
+
+window.onload = () => addMessage('assistant', 'わんわん！ぼくまゆちゃんだよ🐶💛 なんでも聞いてワン♪');
+
+function addMessage(role, text) {
+  const msgs = document.getElementById('messages');
+  const row = document.createElement('div');
+  row.className = 'msg-row ' + (role === 'user' ? 'user' : 'bot');
+  row.innerHTML = role === 'assistant'
+    ? `<div class="icon-bot">${DOG_SVG}</div><div class="bubble bot">${text}</div>`
+    : `<div class="bubble user">${text}</div><div class="icon-user">😊</div>`;
+  msgs.appendChild(row);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping() {
+  const msgs = document.getElementById('messages');
+  const el = document.createElement('div');
+  el.className = 'msg-row bot'; el.id = 'typing';
+  el.innerHTML = `<div class="icon-bot">${DOG_SVG}</div><div class="typing">考え中...</div>`;
+  msgs.appendChild(el);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function hideTyping() { const el = document.getElementById('typing'); if (el) el.remove(); }
+function setInput(t) { document.getElementById('msg-input').value = t; document.getElementById('msg-input').focus(); }
+function handleKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
+
+async function sendMessage() {
+  const input = document.getElementById('msg-input');
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = '';
+  document.getElementById('send-btn').disabled = true;
+  addMessage('user', q);
+  history.push({ role: 'user', content: q });
+  showTyping();
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: history })
+    });
+    const data = await res.json();
+    history.push({ role: 'assistant', content: data.reply });
+    hideTyping();
+    addMessage('assistant', data.reply);
+  } catch {
+    hideTyping();
+    addMessage('assistant', 'エラーが出ちゃったワン😢 もう一度試してみてね！');
+  }
+  document.getElementById('send-btn').disabled = false;
+}
+</script>
+</body>
+</html>
