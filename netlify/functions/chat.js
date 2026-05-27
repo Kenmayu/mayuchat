@@ -43,6 +43,16 @@ exports.handler = async (event) => {
     });
 
     const data = await res.json();
+
+    // APIエラーが返ってきた場合も捕捉
+    if (data.error) {
+      return {
+        statusCode: 200,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reply: `APIエラー：${data.error.type} / ${data.error.message}` }),
+      };
+    }
+
     const reply = data.content?.map(b => b.text || "").join("") || "うまく答えられなかったワン😢";
 
     return {
@@ -53,7 +63,7 @@ exports.handler = async (event) => {
   } catch (err) {
     return {
       statusCode: 500,
-      body: JSON.stringify({ error: err.message }),
+      body: JSON.stringify({ reply: `関数エラー：${err.message}` }),
     };
   }
 };
